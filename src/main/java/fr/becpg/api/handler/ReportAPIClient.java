@@ -31,6 +31,8 @@ public class ReportAPIClient extends AbstractAPIClient implements ReportAPI {
 
 	private static final String REMOTE_CONTENT_URL = "/entity/content";
 
+	private static final String MSG_ID_MANDATORY = "id is mandatory";
+
 	private static final String TEMPLATE_EXTENSION = ".rptdesign";
 
 	private static final String NODEREF_SEPARATOR = "://";
@@ -69,7 +71,7 @@ public class ReportAPIClient extends AbstractAPIClient implements ReportAPI {
 	@Override
 	public Mono<Boolean> generateEntityReports(String id, boolean force) {
 		if (id == null) {
-			return Mono.error(new NullPointerException("id is mandatory"));
+			return Mono.error(new NullPointerException(MSG_ID_MANDATORY));
 		}
 		// Deferred, so that a malformed id reaches the caller through the Mono
 		return Mono.defer(() -> webClient().get().uri(generateReportsUri(id, force)).accept(MediaType.APPLICATION_JSON).retrieve()
@@ -105,7 +107,7 @@ public class ReportAPIClient extends AbstractAPIClient implements ReportAPI {
 	@Override
 	public Mono<List<RemoteReport>> fetchReports(String id) {
 		if (id == null) {
-			return Mono.error(new NullPointerException("id is mandatory"));
+			return Mono.error(new NullPointerException(MSG_ID_MANDATORY));
 		}
 		return entityAPI.fetchEntity(id, REPORT_FIELDS, List.of(NO_DATALIST), null)
 				.map(entityRef -> entityRef.getEntity() != null
@@ -123,7 +125,7 @@ public class ReportAPIClient extends AbstractAPIClient implements ReportAPI {
 	 */
 	@Override
 	public RemoteReport generateReport(String id, String template, String locale) {
-		Objects.requireNonNull(id, "id is mandatory");
+		Objects.requireNonNull(id, MSG_ID_MANDATORY);
 		Objects.requireNonNull(template, "template is mandatory");
 		List<RemoteReport> reports = listReports(id);
 		if (reports.isEmpty()) {
@@ -139,7 +141,7 @@ public class ReportAPIClient extends AbstractAPIClient implements ReportAPI {
 	@Override
 	public Mono<RemoteReport> generateEntityReport(String id, String template, String locale) {
 		if (id == null) {
-			return Mono.error(new NullPointerException("id is mandatory"));
+			return Mono.error(new NullPointerException(MSG_ID_MANDATORY));
 		}
 		if (template == null) {
 			return Mono.error(new NullPointerException("template is mandatory"));
