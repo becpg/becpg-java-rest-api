@@ -61,8 +61,17 @@ public class EntityAPIClient extends AbstractAPIClient implements EntityAPI {
 
 	private static final String PARAM_CHAIN_ID = "chainId";
 
-	@Autowired
 	private DoclibActionClient doclibActionClient;
+
+	/**
+	 * Sets the client of the document library actions, used to copy and move nodes.
+	 *
+	 * @param doclibActionClient the client of the document library actions
+	 */
+	@Autowired
+	void setDoclibActionClient(DoclibActionClient doclibActionClient) {
+		this.doclibActionClient = doclibActionClient;
+	}
 
 	/** {@inheritDoc} */
 	@Override

@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.Assert;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,12 +78,12 @@ class ReportApiTest extends AbstractRemoteApiTest {
 	void testGenerateReportsChecksByDefault() throws InterruptedException {
 		mockBackEnd.enqueue(json("{\"generateReport\":true,\"status\":\"SUCCESS\"}"));
 
-		Assert.assertTrue(reportApi.generateReports(ENTITY_ID, false));
+		Assertions.assertTrue(reportApi.generateReports(ENTITY_ID, false));
 
 		RecordedRequest request = mockBackEnd.takeRequest();
-		Assert.assertEquals("GET", request.getMethod());
+		Assertions.assertEquals("GET", request.getMethod());
 		// Outside the remote API: reached from the content service URL
-		Assert.assertEquals("http://localhost:" + mockBackEnd.getPort() + "/alfresco/service/becpg/entity/generate-report/node/workspace/SpacesStore/"
+		Assertions.assertEquals("http://localhost:" + mockBackEnd.getPort() + "/alfresco/service/becpg/entity/generate-report/node/workspace/SpacesStore/"
 				+ ENTITY_ID + "/check", request.getRequestUrl().toString());
 	}
 
@@ -91,9 +91,9 @@ class ReportApiTest extends AbstractRemoteApiTest {
 	void testGenerateReportsForced() throws InterruptedException {
 		mockBackEnd.enqueue(json("{\"generateReport\":false,\"status\":\"SUCCESS\"}"));
 
-		Assert.assertFalse(reportApi.generateReports("workspace://SpacesStore/" + ENTITY_ID, true));
+		Assertions.assertFalse(reportApi.generateReports("workspace://SpacesStore/" + ENTITY_ID, true));
 
-		Assert.assertTrue(mockBackEnd.takeRequest().getRequestUrl().toString().endsWith("/SpacesStore/" + ENTITY_ID + "/force"));
+		Assertions.assertTrue(mockBackEnd.takeRequest().getRequestUrl().toString().endsWith("/SpacesStore/" + ENTITY_ID + "/force"));
 	}
 
 	@Test
@@ -102,22 +102,22 @@ class ReportApiTest extends AbstractRemoteApiTest {
 
 		List<RemoteReport> reports = reportApi.listReports(ENTITY_ID);
 
-		Assert.assertEquals(5, reports.size());
+		Assertions.assertEquals(5, reports.size());
 		RemoteReport productionSheet = reports.stream().filter(report -> PRODUCTION_SHEET_ID.equals(report.getId())).findFirst().orElseThrow();
-		Assert.assertEquals("PF 35808 - Fiche Technique Production.pdf", productionSheet.getName());
-		Assert.assertEquals("Fiche Technique Production.rptdesign", productionSheet.getTemplateName());
-		Assert.assertEquals(List.of("fr"), productionSheet.getLocales());
-		Assert.assertEquals(Boolean.TRUE, productionSheet.isDirty());
-		Assert.assertEquals(Boolean.FALSE, productionSheet.isDefault());
-		Assert.assertEquals("workspace://SpacesStore/" + PRODUCTION_SHEET_ID, productionSheet.getNodeRef());
-		Assert.assertNull("Only generateReport measures the file", productionSheet.getSize());
+		Assertions.assertEquals("PF 35808 - Fiche Technique Production.pdf", productionSheet.getName());
+		Assertions.assertEquals("Fiche Technique Production.rptdesign", productionSheet.getTemplateName());
+		Assertions.assertEquals(List.of("fr"), productionSheet.getLocales());
+		Assertions.assertEquals(Boolean.TRUE, productionSheet.isDirty());
+		Assertions.assertEquals(Boolean.FALSE, productionSheet.isDefault());
+		Assertions.assertEquals("workspace://SpacesStore/" + PRODUCTION_SHEET_ID, productionSheet.getNodeRef());
+		Assertions.assertNull(productionSheet.getSize(), "Only generateReport measures the file");
 
 		RecordedRequest request = mockBackEnd.takeRequest();
-		Assert.assertTrue(request.getRequestUrl().encodedPath().endsWith("/becpg/remote/entity"));
-		Assert.assertEquals("rep:reports|cm:name,rep:reports|rep:reportLocales,rep:reports|rep:reportTplAssoc,rep:reports|rep:reportIsDirty,"
+		Assertions.assertTrue(request.getRequestUrl().encodedPath().endsWith("/becpg/remote/entity"));
+		Assertions.assertEquals("rep:reports|cm:name,rep:reports|rep:reportLocales,rep:reports|rep:reportTplAssoc,rep:reports|rep:reportIsDirty,"
 				+ "rep:reports|rep:reportIsDefault", request.getRequestUrl().queryParameter("fields"));
 		// Never an empty lists parameter: it would export every datalist of the product
-		Assert.assertEquals("none", request.getRequestUrl().queryParameter("lists"));
+		Assertions.assertEquals("none", request.getRequestUrl().queryParameter("lists"));
 	}
 
 	@Test
@@ -127,14 +127,14 @@ class ReportApiTest extends AbstractRemoteApiTest {
 
 		RemoteReport report = reportApi.generateReport(ENTITY_ID, "fiche technique production", "FR");
 
-		Assert.assertEquals(PRODUCTION_SHEET_ID, report.getId());
-		Assert.assertEquals(Long.valueOf(PDF_CONTENT.length()), report.getSize());
-		Assert.assertEquals(Boolean.FALSE, report.isDirty());
+		Assertions.assertEquals(PRODUCTION_SHEET_ID, report.getId());
+		Assertions.assertEquals(Long.valueOf(PDF_CONTENT.length()), report.getSize());
+		Assertions.assertEquals(Boolean.FALSE, report.isDirty());
 
 		mockBackEnd.takeRequest();
 		RecordedRequest contentRequest = mockBackEnd.takeRequest();
-		Assert.assertTrue(contentRequest.getRequestUrl().encodedPath().endsWith("/becpg/remote/entity/content"));
-		Assert.assertEquals("workspace://SpacesStore/" + PRODUCTION_SHEET_ID, contentRequest.getRequestUrl().queryParameter("nodeRef"));
+		Assertions.assertTrue(contentRequest.getRequestUrl().encodedPath().endsWith("/becpg/remote/entity/content"));
+		Assertions.assertEquals("workspace://SpacesStore/" + PRODUCTION_SHEET_ID, contentRequest.getRequestUrl().queryParameter("nodeRef"));
 	}
 
 	@Test
@@ -144,8 +144,8 @@ class ReportApiTest extends AbstractRemoteApiTest {
 
 		RemoteReport report = reportApi.generateReport(ENTITY_ID, "workspace://SpacesStore/" + COST_SHEET_TEMPLATE_ID, null);
 
-		Assert.assertEquals(COST_SHEET_ID, report.getId());
-		Assert.assertEquals("Fiche Coûts.rptdesign", report.getTemplateName());
+		Assertions.assertEquals(COST_SHEET_ID, report.getId());
+		Assertions.assertEquals("Fiche Coûts.rptdesign", report.getTemplateName());
 	}
 
 	@Test
@@ -157,32 +157,32 @@ class ReportApiTest extends AbstractRemoteApiTest {
 
 		RemoteReport report = reportApi.generateReport(ENTITY_ID, "Fiche Coûts.rptdesign", "fr");
 
-		Assert.assertEquals(COST_SHEET_ID, report.getId());
-		Assert.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/becpg/remote/entity"));
-		Assert.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/" + ENTITY_ID + "/check"));
-		Assert.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/becpg/remote/entity"));
-		Assert.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/becpg/remote/entity/content"));
+		Assertions.assertEquals(COST_SHEET_ID, report.getId());
+		Assertions.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/becpg/remote/entity"));
+		Assertions.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/" + ENTITY_ID + "/check"));
+		Assertions.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/becpg/remote/entity"));
+		Assertions.assertTrue(mockBackEnd.takeRequest().getRequestUrl().encodedPath().endsWith("/becpg/remote/entity/content"));
 	}
 
 	@Test
 	void testGenerateReportListsTheAvailableReportsOfAnUnknownTemplate() throws IOException {
 		mockBackEnd.enqueue(json(asString(entityReports)));
 
-		IllegalArgumentException exception = Assert.assertThrows(IllegalArgumentException.class,
+		IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
 				() -> reportApi.generateReport(ENTITY_ID, "Fiche Allergènes", "fr"));
 
-		Assert.assertTrue(exception.getMessage(), exception.getMessage().contains("Fiche Coûts.rptdesign [fr]"));
-		Assert.assertTrue(exception.getMessage(), exception.getMessage().contains("Fiche Technique Production.rptdesign [fr]"));
+		Assertions.assertTrue(exception.getMessage().contains("Fiche Coûts.rptdesign [fr]"), exception.getMessage());
+		Assertions.assertTrue(exception.getMessage().contains("Fiche Technique Production.rptdesign [fr]"), exception.getMessage());
 	}
 
 	@Test
 	void testGenerateReportInAMissingLanguage() throws IOException {
 		mockBackEnd.enqueue(json(asString(entityReports)));
 
-		IllegalArgumentException exception = Assert.assertThrows(IllegalArgumentException.class,
+		IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
 				() -> reportApi.generateReport(ENTITY_ID, "Fiche Coûts", "en"));
 
-		Assert.assertTrue(exception.getMessage(), exception.getMessage().contains("in language 'en'"));
+		Assertions.assertTrue(exception.getMessage().contains("in language 'en'"), exception.getMessage());
 	}
 
 	@Test
@@ -190,7 +190,7 @@ class ReportApiTest extends AbstractRemoteApiTest {
 		mockBackEnd.enqueue(json(asString(entityReports)));
 		mockBackEnd.enqueue(new MockResponse().setBody("Loading ...").addHeader("Content-Type", "text/plain"));
 
-		Assert.assertThrows(IllegalStateException.class, () -> reportApi.generateReport(ENTITY_ID, "Fiche Technique Production", "fr"));
+		Assertions.assertThrows(IllegalStateException.class, () -> reportApi.generateReport(ENTITY_ID, "Fiche Technique Production", "fr"));
 	}
 
 	@Test
@@ -198,12 +198,12 @@ class ReportApiTest extends AbstractRemoteApiTest {
 		mockBackEnd.enqueue(json(asString(entityReports)));
 		mockBackEnd.enqueue(new MockResponse().addHeader("Content-Type", "application/pdf"));
 
-		Assert.assertThrows(IllegalStateException.class, () -> reportApi.generateReport(ENTITY_ID, "Fiche Technique Production", "fr"));
+		Assertions.assertThrows(IllegalStateException.class, () -> reportApi.generateReport(ENTITY_ID, "Fiche Technique Production", "fr"));
 	}
 
 	@Test
 	void testGenerateEntityReportsReportsAMalformedIdThroughTheMono() {
-		Assert.assertEquals(Boolean.FALSE, reportApi.generateEntityReports("workspace://SpacesStore", false)
+		Assertions.assertEquals(Boolean.FALSE, reportApi.generateEntityReports("workspace://SpacesStore", false)
 				.onErrorResume(IllegalArgumentException.class, e -> Mono.just(Boolean.FALSE)).block());
 	}
 
@@ -213,16 +213,16 @@ class ReportApiTest extends AbstractRemoteApiTest {
 				.setBody("{\"status\":{\"code\":403,\"name\":\"Forbidden\",\"description\":\"Forbidden\"},\"message\":\"Access denied\"}")
 				.addHeader("Content-Type", "application/json"));
 
-		RemoteAPIException exception = Assert.assertThrows(RemoteAPIException.class,
+		RemoteAPIException exception = Assertions.assertThrows(RemoteAPIException.class,
 				() -> reportApi.generateReport(ENTITY_ID, "Fiche Coûts", "fr"));
 
-		Assert.assertEquals("403", exception.getError().getStatus().getCode());
+		Assertions.assertEquals("403", exception.getError().getStatus().getCode());
 	}
 
 	@Test
 	void testGenerateEntityReportReportsAMissingTemplateThroughTheMono() {
 		// Building the Mono must not throw: the error reaches the operators of a reactive caller
-		Assert.assertEquals("recovered", reportApi.generateEntityReport(ENTITY_ID, null, "fr").map(RemoteReport::getId)
+		Assertions.assertEquals("recovered", reportApi.generateEntityReport(ENTITY_ID, null, "fr").map(RemoteReport::getId)
 				.onErrorResume(NullPointerException.class, e -> Mono.just("recovered")).block());
 	}
 

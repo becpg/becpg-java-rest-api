@@ -21,7 +21,6 @@ import org.springframework.web.reactive.function.BodyInserters;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import fr.becpg.api.model.RemoteAPIError;
-import fr.becpg.api.model.RemoteAPIError.RemoteAPIErrorStatus;
 import fr.becpg.api.model.RemoteAPIException;
 import fr.becpg.api.model.RemoteDocumentUpload;
 import fr.becpg.api.model.RemoteNodeInfo;

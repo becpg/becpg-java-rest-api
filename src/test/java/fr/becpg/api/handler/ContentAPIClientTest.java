@@ -140,8 +140,11 @@ class ContentAPIClientTest extends AbstractRemoteApiTest {
 				 "message":"Destination (%s) not found.","exception":"","callstack":[],"server":"Community","time":"Nov 24, 2026"}
 				""".formatted(FOLDER_NODEREF)).addHeader("Content-Type", "application/json;charset=UTF-8"));
 
+		RemoteDocumentUpload upload = new RemoteDocumentUpload(FOLDER_ID, FILE_NAME);
+		InputStream content = new ByteArrayInputStream(CONTENT);
+
 		RemoteAPIException exception = Assertions.assertThrows(RemoteAPIException.class,
-				() -> contentApi.uploadDocument(new RemoteDocumentUpload(FOLDER_ID, FILE_NAME), new ByteArrayInputStream(CONTENT)));
+				() -> contentApi.uploadDocument(upload, content));
 
 		Assertions.assertEquals("404", exception.getError().getStatus().getCode());
 	}
@@ -150,8 +153,11 @@ class ContentAPIClientTest extends AbstractRemoteApiTest {
 	void testEmptyUploadAnswerBecomesARemoteError() {
 		mockBackEnd.enqueue(new MockResponse().setResponseCode(200));
 
+		RemoteDocumentUpload upload = new RemoteDocumentUpload(FOLDER_ID, FILE_NAME);
+		InputStream content = new ByteArrayInputStream(CONTENT);
+
 		Assertions.assertThrows(RemoteAPIException.class,
-				() -> contentApi.uploadDocument(new RemoteDocumentUpload(FOLDER_ID, FILE_NAME), new ByteArrayInputStream(CONTENT)));
+				() -> contentApi.uploadDocument(upload, content));
 	}
 
 	@Test
@@ -165,8 +171,10 @@ class ContentAPIClientTest extends AbstractRemoteApiTest {
 			}
 		};
 
+		RemoteDocumentUpload upload = new RemoteDocumentUpload(FOLDER_ID, FILE_NAME);
+
 		WebClientRequestException exception = Assertions.assertThrows(WebClientRequestException.class,
-				() -> contentApi.uploadDocument(new RemoteDocumentUpload(FOLDER_ID, FILE_NAME), failing));
+				() -> contentApi.uploadDocument(upload, failing));
 
 		Assertions.assertSame(failure, findRootCause(exception));
 	}
@@ -180,8 +188,10 @@ class ContentAPIClientTest extends AbstractRemoteApiTest {
 			}
 		};
 
+		RemoteDocumentUpload upload = new RemoteDocumentUpload(FOLDER_ID, FILE_NAME);
+
 		RemoteAPIException exception = Assertions.assertThrows(RemoteAPIException.class,
-				() -> contentApi.uploadDocument(new RemoteDocumentUpload(FOLDER_ID, FILE_NAME), consumed));
+				() -> contentApi.uploadDocument(upload, consumed));
 
 		Assertions.assertEquals("401", exception.getError().getStatus().getCode());
 	}

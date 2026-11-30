@@ -377,8 +377,10 @@ class EntityApiTest extends AbstractRemoteApiTest {
 	@ValueSource(strings = { "workspace://SpacesStore/", "workspace://SpacesStore/..", "workspace://SpacesStore/{uuid}",
 			"workspace://SpacesStore/a/b", "archive://SpacesStore/5c6d7e8f", "workspace://other/5c6d7e8f" })
 	void testRefusedDestinationIsNotSent(String destFolderId) {
+		RemoteNodeRelocation relocation = new RemoteNodeRelocation(ENTITY_ID, destFolderId, null);
+
 		RemoteAPIException exception = Assertions.assertThrows(RemoteAPIException.class,
-				() -> entityApi.copy(new RemoteNodeRelocation(ENTITY_ID, destFolderId, null)));
+				() -> entityApi.copy(relocation));
 
 		Assertions.assertEquals("400", exception.getError().getStatus().getCode());
 	}
@@ -387,8 +389,10 @@ class EntityApiTest extends AbstractRemoteApiTest {
 	void testEmptyDoclibAnswerBecomesARemoteError() {
 		mockBackEnd.enqueue(new MockResponse().setResponseCode(200));
 
+		RemoteNodeRelocation relocation = new RemoteNodeRelocation(ENTITY_ID, FOLDER_ID, null);
+
 		RemoteAPIException exception = Assertions.assertThrows(RemoteAPIException.class,
-				() -> entityApi.copy(new RemoteNodeRelocation(ENTITY_ID, FOLDER_ID, null)));
+				() -> entityApi.copy(relocation));
 
 		Assertions.assertEquals("422", exception.getError().getStatus().getCode());
 	}
